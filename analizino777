@@ -1,0 +1,39 @@
+#!/bin/bash
+
+# Рекурсивно находит обычные файлы с правами доступа ровно 777.
+
+print_usage() {
+    echo "Использование: $0 КАТАЛОГ"
+}
+
+if [ "$#" -ne 1 ]; then
+    echo "Ошибка: нужно указать один каталог для проверки." >&2
+    print_usage >&2
+    exit 1
+fi
+
+target_dir="$1"
+
+if [ ! -e "$target_dir" ]; then
+    echo "Ошибка: указанный путь не существует: $target_dir" >&2
+    exit 1
+fi
+
+if [ ! -d "$target_dir" ]; then
+    echo "Ошибка: указанный путь не является каталогом: $target_dir" >&2
+    exit 1
+fi
+
+echo "Файлы с правами доступа 777 в каталоге: $target_dir"
+
+found_any=0
+
+# find по умолчанию обходит указанный каталог и все вложенные подкаталоги.
+while IFS= read -r file_path; do
+    echo "$file_path"
+    found_any=1
+done < <(find "$target_dir" -type f -perm 0777 2>/dev/null)
+
+if [ "$found_any" -eq 0 ]; then
+    echo "Файлы с правами доступа 777 не найдены."
+fi
